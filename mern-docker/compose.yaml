@@ -1,0 +1,38 @@
+version: "3.8"
+service:
+  web:
+  
+    depends_on:
+      - api
+    build: ./frontend
+    ports: -5173:5173
+    enviroment:
+      - VITE_API_URL: http://localhost:8000
+
+    develop:
+      watch:
+        -path: ./frontend/package.json
+        action: rebuild
+        -path: ./frontend/package.lock.json
+        action: rebuild
+        -path: ./frontend
+        target: /app
+        action: sync
+  api:
+  depends_on:
+    - db
+  build: ./backend
+  ports:
+    - 8000:8000
+  enviroment:   
+     DB_URL: mongodb://db/anime
+
+  develop:
+      watch:
+        -path: ./backend/package.json
+        action: rebuild
+        -path: ./frontend/package.lock.json
+        action: rebuild
+        -path: ./frontend
+        target: /app
+        action: sync   
